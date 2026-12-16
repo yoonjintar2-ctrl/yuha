@@ -57,6 +57,7 @@ body.night #now{box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width 1s linear}
 #nowMeta{font-size:13px;color:var(--sub);margin-top:4px}
 </style>
+<div id="glow"></div>
 <div id="cards">
 <section id="now">
   <div class="ico" id="nowIco"></div>
@@ -78,7 +79,10 @@ body.night #next{color:#1a1d33}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 #nextName span{display:block;margin:6px 0 0}
 .chips b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:15px;line-height:1.35;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 12px}
-#next.soon{animation:pulse 1.6s ease-in-out infinite}
+#next.soon{animation:pulse 1.6s ease-in-out infinite;background:#fff;color:#ff6b4a}
+body.night #next.soon{color:#ff6b4a}
+#next.soon .chips b{background:#ffe3da}
+#glow{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px 30px #ff6b4a;transition:opacity 1s}
 @keyframes pulse{50%{transform:scale(1.02);box-shadow:0 0 0 8px rgba(255,107,74,.18)}}
 </style>
 <section id="next">
@@ -140,6 +144,7 @@ for(i=0;i<D.length;i++){p=D[i].t.split(":");D[i].m=+p[0]*60+(+p[1]);}
 function $(id){return document.getElementById(id);}
 function pad(n){return (n<10?"0":"")+n;}
 function ampm(m){var h=Math.floor(m/60),mm=m%60,a=h<12?"오전":"오후",hh=h%12;if(hh===0)hh=12;return a+" "+hh+":"+pad(mm);}
+function mix(a,k){var o="#",t=[255,107,74];for(var j=0;j<3;j++){var v=parseInt(a.substr(1+j*2,2),16);v=Math.round(v+(t[j]-v)*k);o+=(v<16?"0":"")+v.toString(16);}return o;}
 function dur(min){var h=Math.floor(min/60),m=min%60;return h?(h+"시간"+(m?" "+m+"분":"")):(m+"분");}
 var W=["일","월","화","수","목","금","토"];
 
@@ -180,6 +185,13 @@ function tick(){
  }
  $("next").className=left<=600?"soon":"";
  $("now").style.display=el<1800?"":"none";
+ var k=0;
+ if(left<=600)k=.6+.25*(1-left/600);
+ else if(left<3600){var f=1-(left-600)/3000;k=.6*f*f;}
+ var b=document.body;
+ if(k>0){b.style.setProperty("--bg",mix(night?"#121732":"#fffdf6",k));b.style.setProperty("--sun",mix(night?"#232b52":"#ffd84d",Math.min(1,k*1.1)));}
+ else{b.style.removeProperty("--bg");b.style.removeProperty("--sun");}
+ $("glow").style.opacity=left<=1200?Math.min(1,(1200-left)/600):0;
 }
 tick();
 setInterval(tick,1000);

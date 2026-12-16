@@ -110,31 +110,54 @@ body.night #list li.cur{box-shadow:none}
 body.night #list .tag{color:#1a1d33}
 #list .tag.o{background:none;border:1.5px solid var(--acc);color:var(--acc)}
 #foot{text-align:center;font-size:13px;color:var(--sub);padding:0 16px 24px}
+.more{display:inline-block;font-size:13px;line-height:1.4;border-radius:99px;padding:3px 10px;margin-top:6px;border:1.5px solid currentColor;opacity:.75;cursor:pointer}
+#list .more{font-size:12px;padding:1px 8px;margin-top:3px;color:var(--sub)}
+.card,#list li{cursor:pointer}
+#sheetBg{position:fixed;inset:0;background:rgba(20,14,8,.45);z-index:50;display:none}
+#sheetBg.on{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:592px;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:14px 22px 26px;z-index:51;transform:translateY(105%);transition:transform .28s ease,visibility .28s;visibility:hidden;max-height:80vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+#sheet.on{transform:none;visibility:visible}
+#sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+#shT{font-size:15px;color:var(--sub)}
+#shN{font-size:30px;line-height:1.2;margin:2px 0 12px}
+#shL{list-style:none;margin:0;padding:0}
+#shL li{font-size:19px;line-height:1.45;padding:11px 0 11px 30px;border-top:1px solid var(--line);position:relative}
+#shL li:before{content:"";position:absolute;left:6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+#shX{display:block;width:100%;font:inherit;font-size:18px;margin-top:16px;border:0;border-radius:16px;padding:14px;background:var(--sun);color:var(--ink);min-height:52px}
 </style>
 <section id="day">
   <ol id="list"></ol>
 </section>
+<div id="sheetBg"></div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="shT" class="j"></div>
+  <div id="shN" class="j"></div>
+  <ul id="shL"></ul>
+  <button id="shX" class="j" type="button">닫기</button>
+</div>
 
 <script>
 (function(){
-var PAGE_V=2;
-var DEF={"pageV": 2, "items": [{"t": "07:00", "n": "기상", "s": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃"], "alert": true}, {"t": "07:10", "n": "아침", "s": ["뚜껑 제거", "전자레인지 1분 30초", "식후 손 씻기 · 세수", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유", "s": ["영양제", "냉장고 유기농 우유 1팩 먹이기", "이 닦기"], "alert": true}, {"t": "10:00", "n": "1차 낮잠", "s": ["왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심", "s": ["뚜껑 제거", "전자레인지 1분 30초"], "alert": true}, {"t": "12:30", "n": "2차 낮잠", "s": ["왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "14:30", "n": "우유", "s": ["냉장고 유기농 우유 1팩 먹이기"], "alert": true}, {"t": "17:30", "n": "저녁", "s": ["뚜껑 제거", "전자레인지 1분 30초", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "취침", "s": ["이 닦기", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
+var PAGE_V=3;
+var DEF={"pageV": 3, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
 var D=[],lastCur=-1,lastRaw="";
 var i;
 function $(id){return document.getElementById(id);}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function lines(a){return a.length?'<div class="ln">'+a.map(esc).join('</div><div class="ln">')+'</div>':'';}
+function more(x){return x.d&&x.d.length?'<span class="more">자세히 ›</span>':'';}
 function pad(n){return (n<10?"0":"")+n;}
 function ampm(m){var h=Math.floor(m/60),mm=m%60,a=h<12?"오전":"오후",hh=h%12;if(hh===0)hh=12;return a+" "+hh+":"+pad(mm);}
 function mix(a,k){var o="#",t=[255,107,74];for(var j=0;j<3;j++){var v=parseInt(a.substr(1+j*2,2),16);v=Math.round(v+(t[j]-v)*k);o+=(v<16?"0":"")+v.toString(16);}return o;}
 function load(data){
  var a=[],x,p,j;
- for(j=0;j<data.items.length;j++){x=data.items[j];p=String(x.t).split(":");a.push({t:pad(+p[0])+":"+pad(+p[1]),n:x.n,s:x.s||[],m:+p[0]*60+(+p[1])});}
+ for(j=0;j<data.items.length;j++){x=data.items[j];p=String(x.t).split(":");a.push({t:pad(+p[0])+":"+pad(+p[1]),n:x.n,s:x.s||[],d:x.d||[],m:+p[0]*60+(+p[1])});}
  a.sort(function(u,v){return u.m-v.m;});
  if(!a.length)return;
  D=a;
  var html="";
- for(j=0;j<D.length;j++)html+='<li id="r'+j+'"><span class="t j">'+D[j].t+'</span><span class="dot"></span><div><div class="n j">'+esc(D[j].n)+'</div>'+(D[j].s.length?'<div class="s">'+lines(D[j].s)+'</div>':'')+'</div></li>';
+ for(j=0;j<D.length;j++)html+='<li id="r'+j+'" data-i="'+j+'"><span class="t j">'+D[j].t+'</span><span class="dot"></span><div><div class="n j">'+esc(D[j].n)+'</div>'+(D[j].s.length?'<div class="s">'+lines(D[j].s)+'</div>':'')+more(D[j])+'</div></li>';
  $("list").innerHTML=html;
  lastCur=-1;
 }
@@ -167,9 +190,9 @@ function tick(){
  document.body.className=night?"night":"";
  if(c!==lastCur){
   $("nowName").innerHTML=esc(cur.n)+"<span>"+ampm(cur.m)+"</span>";
-  $("nowSub").innerHTML=lines(cur.s);
+  $("nowSub").innerHTML=lines(cur.s)+more(cur);$("now").setAttribute("data-i",c);
   $("nextName").innerHTML=esc(nx.n)+"<span>"+ampm(nx.m)+"</span>";
-  $("nextSub").innerHTML=lines(nx.s);
+  $("nextSub").innerHTML=lines(nx.s)+more(nx);$("next").setAttribute("data-i",n);
   for(i=0;i<D.length;i++){
    var r=$("r"+i),cls="";
    if(night){cls=i===c?"cur":(i===0?"nx":(now<D[0].m?"":"past"));}
@@ -192,6 +215,22 @@ function tick(){
 }
 tick();
 setInterval(tick,1000);
+
+var shTimer=null;
+function openSheet(k){
+ var x=D[k];if(!x)return;
+ var L=x.d&&x.d.length?x.d:x.s;
+ $("shT").textContent=ampm(x.m);
+ $("shN").textContent=x.n;
+ $("shL").innerHTML=L.length?'<li>'+L.map(esc).join('</li><li>')+'</li>':'';
+ $("sheetBg").className="on";$("sheet").className="on";
+ clearTimeout(shTimer);shTimer=setTimeout(closeSheet,90000);
+}
+function closeSheet(){$("sheetBg").className="";$("sheet").className="";clearTimeout(shTimer);}
+$("sheetBg").addEventListener("click",closeSheet);
+$("shX").addEventListener("click",function(e){e.stopPropagation();closeSheet();});
+$("cards").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.getAttribute&&t.getAttribute("data-i")!==null){openSheet(+t.getAttribute("data-i"));return;}t=t.parentNode;}});
+$("list").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.tagName==="LI"){openSheet(+t.getAttribute("data-i"));return;}t=t.parentNode;}});
 
 var lock=null,want=false;
 function getLock(){

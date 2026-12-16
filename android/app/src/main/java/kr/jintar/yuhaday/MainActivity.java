@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancelAll(); } catch (Exception ignored) {}
         new Thread(() -> Sched.reschedule(getApplicationContext(), Sched.fetch(getApplicationContext()))).start();
     }
 

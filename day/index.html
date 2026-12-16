@@ -37,62 +37,55 @@ body.night #keep{background:rgba(255,255,255,.12)}
 </header>
 
 <style>
-#cards{margin:-46px 16px 0}
-#now{background:var(--card);border:3px solid var(--acc);border-radius:24px;padding:14px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(60,40,0,.12);display:flex;gap:14px;align-items:center}
-.live{display:inline-block;font-size:14px;color:#fff;background:var(--acc);border-radius:99px;padding:2px 10px 2px 8px;margin-bottom:4px}
-body.night .live{color:#1a1d33}
-.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
-@keyframes blink{50%{opacity:.2}}
-#now .ico{animation:ring 2s ease-out infinite}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,74,.5)}100%{box-shadow:0 0 0 14px rgba(255,107,74,0)}}
-.ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.night #now{box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.ico{flex:none;width:64px;height:64px;border-radius:20px;background:var(--sun);display:flex;align-items:center;justify-content:center}
+#cards{margin:-46px 16px 0;position:relative;z-index:10}
+.card{border:3px solid var(--acc);border-radius:24px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(60,40,0,.12)}
+body.night .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card+.card{margin-top:12px}
+.card>div:last-child{flex:1}
+.ico{flex:none;width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center}
 .ico svg{width:40px;height:40px}
-#now .lab{font-size:14px;color:var(--sub)}
-#nowName{font-size:30px;line-height:1.15}
-#nowName span{font-family:"Gowun Dodum",sans-serif;font-size:16px;color:var(--sub);margin-left:8px}
-#nowSub{font-size:15px;color:var(--sub)}
-.bar{height:10px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width 1s linear}
-#nowMeta{font-size:13px;color:var(--sub);margin-top:4px}
+.pill{display:inline-block;font-size:14px;line-height:1.5;border-radius:99px;padding:2px 11px 2px 9px;margin-bottom:4px}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
+.pill svg{width:12px;height:12px;margin-right:5px;vertical-align:-1px}
+.nm{font-size:30px;line-height:1.15}
+.nm span{font-family:"Gowun Dodum",sans-serif;font-size:16px;margin-left:8px}
+.sub{font-size:15px;line-height:1.45;margin-top:2px}
+.ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now{background:var(--card);color:var(--ink)}
+#now .ico{background:var(--sun);animation:ring 2s ease-out infinite}
+#now .pill{background:var(--acc);color:#fff}
+#now .nm span,#now .sub{color:var(--sub)}
+#next{background:var(--acc);color:#fff}
+#next .ico{background:rgba(255,255,255,.9)}
+#next .pill{background:#fff;color:#ff6b4a}
+#next .nm span,#next .sub{opacity:.9}
+body.night #next{color:#1a1d33}
+#next.soon{background:#fff;color:#ff6b4a;animation:pulse 1.6s ease-in-out infinite}
+#next.soon .ico{background:#ffe3da}
+#next.soon .pill{background:#ff6b4a;color:#fff}
+#next.soon .sub{color:var(--sub);opacity:1}
+@keyframes blink{50%{opacity:.2}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,74,.5)}100%{box-shadow:0 0 0 14px rgba(255,107,74,0)}}
+@keyframes pulse{50%{transform:scale(1.02)}}
+#glow{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px 30px #ff6b4a;transition:opacity 1s}
 </style>
 <div id="glow"></div>
 <div id="cards">
-<section id="now">
+<section id="now" class="card">
   <div class="ico" id="nowIco"></div>
-  <div style="flex:1">
-    <div class="live"><i></i>진행 중</div>
-    <div id="nowName" class="j"></div>
-    <div id="nowSub"></div>
+  <div>
+    <div class="pill"><i></i>진행 중</div>
+    <div id="nowName" class="nm j"></div>
+    <div id="nowSub" class="sub"></div>
   </div>
 </section>
-
-<style>
-#next{text-align:center;background:var(--acc);color:#fff;border-radius:24px;padding:18px 20px}
-body.night #next{color:#1a1d33}
-#next .lab{font-size:15px;opacity:.9}
-#nextName{font-size:40px;line-height:1.1}
-#nextName span{font-size:20px;opacity:.85;margin-left:6px}
-#cd{font-size:64px;line-height:1;margin-top:8px;letter-spacing:-1px}
-#cd small{font-size:22px;margin-left:4px;opacity:.9}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
-#nextName span{display:block;margin:6px 0 0}
-.chips b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:15px;line-height:1.35;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 12px}
-#next.soon{animation:pulse 1.6s ease-in-out infinite;background:#fff;color:#ff6b4a}
-body.night #next.soon{color:#ff6b4a}
-#next.soon .chips b{background:#ffe3da}
-.nlab{display:inline-block;font-size:14px;line-height:1.5;background:#fff;color:#ff6b4a;border-radius:99px;padding:2px 12px 2px 9px;margin-bottom:8px}
-.nlab svg{width:12px;height:12px;margin-right:5px;vertical-align:-1px}
-body.night .nlab{color:#ff6b4a}
-#next.soon .nlab{background:#ff6b4a;color:#fff}
-#glow{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px 30px #ff6b4a;transition:opacity 1s}
-@keyframes pulse{50%{transform:scale(1.02);box-shadow:0 0 0 8px rgba(255,107,74,.18)}}
-</style>
-<section id="next">
-  <div class="nlab"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5L9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>다음 일정</div>
-  <div id="nextName" class="j"></div>
-  <div class="chips" id="nextChips"></div>
+<section id="next" class="card">
+  <div class="ico" id="nextIco"></div>
+  <div>
+    <div class="pill"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5L9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>다음 일정</div>
+    <div id="nextName" class="nm j"></div>
+    <div id="nextSub" class="sub"></div>
+  </div>
 </section>
 </div>
 
@@ -174,11 +167,9 @@ function tick(){
   $("nowIco").innerHTML=S[cur.i];
   $("nowName").innerHTML=cur.n+"<span>"+ampm(cur.m)+"</span>";
   $("nowSub").innerHTML=cur.s.length?"<div class=\"ln\">"+cur.s.join("</div><div class=\"ln\">")+"</div>":"";
-  $("nextName").innerHTML="";
-  $("nextName").appendChild(document.createTextNode(nx.n));
-  var sp=document.createElement("span");sp.textContent=ampm(nx.m);$("nextName").appendChild(sp);
-  var ch="";for(var k=0;k<nx.s.length;k++)ch+="<b>"+nx.s[k]+"</b>";
-  $("nextChips").innerHTML=ch;$("nextChips").style.display=ch?"":"none";
+  $("nextIco").innerHTML=S[nx.i];
+  $("nextName").innerHTML=nx.n+"<span>"+ampm(nx.m)+"</span>";
+  $("nextSub").innerHTML=nx.s.length?"<div class=\"ln\">"+nx.s.join("</div><div class=\"ln\">")+"</div>":"";
   for(i=0;i<D.length;i++){
    var r=$("r"+i),cls="";
    if(night){cls=i===c?"cur":(i===0?"nx":(now<D[0].m?"":"past"));}
@@ -188,8 +179,9 @@ function tick(){
   if(lastCur!==-1||true){var t=$("r"+c);if(t&&t.scrollIntoView&&window.scrollY>0)t.scrollIntoView({block:"center",behavior:"smooth"});}
   lastCur=c;
  }
- $("next").className=left<=600?"soon":"";
+ $("next").className=left<=600?"card soon":"card";
  $("now").style.display=el<1800?"":"none";
+ $("next").style.marginTop=el<1800?"":"0";
  var k=0;
  if(left<=600)k=.6+.25*(1-left/600);
  else if(left<3600){var f=1-(left-600)/3000;k=.6*f*f;}

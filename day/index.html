@@ -5,125 +5,79 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd84d">
 <title>유하의 일과</title>
-<meta name="claude:search" content="아기 하루 일과를 실제 시각에 맞춰 보여 주는 세로형 상시 화면. 큰 시계, 지금 하는 일과, 다음 일정과 메모, 남은 하루 일정을 한눈에 보여 준다. 낮에는 노란 화면, 밤에는 남색 화면으로 바뀌는 육아 루틴 보드, 탁상 시계 겸 일과표.">
+<meta name="claude:search" content="아기 하루 일과를 실제 시각에 맞춰 보여 주는 세로형 상시 화면. 하나로 이어지는 타임라인에서 지난 일정은 위, 진행 중·다음 일정은 가운데 큰 카드, 앞으로 올 일정은 아래에 보여 준다. 낮에는 노란 화면, 밤에는 남색 화면으로 바뀌는 육아 루틴 보드.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{--sun:#ffd84d;--bg:#fffdf6;--ink:#2b2118;--sub:#7a6a58;--line:#f0e6cf;--acc:#ff6b4a;--card:#fff}
-body.night{--sun:#232b52;--bg:#121732;--ink:#eef0ff;--sub:#9aa2cc;--line:#262e57;--acc:#ffcf5c;--card:#1a2145}
+:root{--sun:#ffd84d;--bg:#fffdf6;--ink:#2b2118;--sub:#7a6a58;--line:#eadcbc;--acc:#ff6b4a;--card:#fff;--hd:#6b5410}
+body.night{--sun:#232b52;--bg:#121732;--ink:#eef0ff;--sub:#9aa2cc;--line:#2c3563;--acc:#ffcf5c;--card:#1a2145;--hd:#9aa2cc}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;transition:background .6s}
 .j{font-family:"Jua","Apple SD Gothic Neo",sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-#top{background:var(--sun);padding:14px 20px 56px;text-align:center;border-radius:0 0 32px 32px;transition:background .6s}
-#top .row{display:flex;justify-content:space-between;align-items:center}
-#title{font-size:22px}
-#date{font-size:15px;color:var(--sub)}
-body:not(.night) #date{color:#6b5410}
-#clock{font-size:46px;line-height:1;margin-top:6px;letter-spacing:-1px}
-#clock small{font-size:18px;opacity:.55;margin-left:4px}
-#clock .ap{font-size:20px;opacity:1;margin:0 8px 0 0}
-#keep{font:inherit;font-size:14px;border:0;border-radius:99px;padding:8px 14px;background:rgba(0,0,0,.1);color:inherit;min-height:40px}
-body.night #keep{background:rgba(255,255,255,.12)}
-#keep.on{background:var(--ink);color:var(--bg)}
-</style>
-<header id="top">
-  <div id="nowLbl" class="j">지금 시각</div>
-  <div id="clock" class="j">--:--</div>
-</header>
+/* 상단: 작은 지금 시각 */
+#top{position:sticky;top:0;z-index:20;background:var(--sun);padding:10px 20px 12px;text-align:center;border-radius:0 0 24px 24px;transition:background .6s;box-shadow:0 4px 14px rgba(60,40,0,.08)}
+#nowLbl{font-size:13px;letter-spacing:2px;color:var(--hd)}
+#clock{font-size:40px;line-height:1.05}
+#clock .ap{font-size:18px;margin-right:6px}
+#clock .sc{font-size:16px;opacity:.55;margin-left:3px}
 
-<style>
-#cards{margin:-46px auto 0;max-width:592px;padding:0 16px;position:relative;z-index:10}
-.card{border:3px solid var(--acc);border-radius:24px;padding:16px 20px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(60,40,0,.12)}
-body.night .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.card+.card{margin-top:12px}
-.card>div:last-child{flex:1}
-.ico{flex:none;width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center}
-.ico svg{width:40px;height:40px}
+/* 타임라인 */
+#tl{list-style:none;margin:0 auto;padding:20px 16px 40vh;max-width:600px;position:relative}
+#tl:before{content:"";position:absolute;left:118px;top:0;bottom:0;width:3px;background:var(--line);border-radius:3px}
+#tl li{display:flex;align-items:flex-start;gap:0;position:relative;cursor:pointer}
+.tc{flex:none;width:88px;text-align:right;line-height:1.1;color:var(--sub);padding-top:6px}
+.tc b{display:block;font-weight:400;font-size:12px}
+.tc span{font-size:18px}
+.dc{flex:none;width:34px;display:flex;justify-content:center;padding-top:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--line);position:relative;z-index:1}
+.bd{flex:1;padding:4px 0 16px 4px}
+.nm{font-size:21px;line-height:1.3}
+.dy{font-size:12px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px;border:1.5px solid var(--sub);color:var(--sub)}
+
+/* 지난 일정 */
+#tl li.past{opacity:.4}
+#tl li.past .dot{background:var(--line)}
+
+/* 강조 카드 (진행 중 / 다음) */
+#tl li.hl{margin:6px 0 14px}
+#tl li.hl .tc{color:var(--ink);padding-top:16px}
+#tl li.hl .tc b{font-size:15px;margin-bottom:2px}
+#tl li.hl .tc span{font-size:30px;letter-spacing:-1px}
+#tl li.hl .dc{padding-top:26px}
+#tl li.hl .dot{width:22px;height:22px;border-width:4px}
+#tl li.hl .bd{padding:0}
+.cd{border-radius:22px;padding:14px 18px 14px;border:3px solid var(--acc);box-shadow:0 8px 24px rgba(60,40,0,.12);transition:background 1s,color 1s,border-color 1s}
+body.night .cd{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cd .nm{font-size:29px;line-height:1.2}
 .pill{display:inline-block;font-size:14px;line-height:1.5;border-radius:99px;padding:2px 11px 2px 9px;margin-bottom:4px}
 .pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
 .pill svg{width:12px;height:12px;margin-right:5px;vertical-align:-1px}
-.nm{font-size:30px;line-height:1.15}
-.tm{flex:none;text-align:center;border-radius:18px;padding:8px 10px 6px;min-width:104px;line-height:1}
-.tm b{display:block;font-weight:400;font-size:15px;margin-bottom:3px;opacity:.85}
-.tm span{font-size:40px;letter-spacing:-1px}
-#now .tm{background:var(--sun);color:var(--ink)}
-#next .tm{background:#fff;color:#ff6b4a;min-width:132px;padding:10px 12px 8px}
-#next .tm span{font-size:60px}
-#next .ln{white-space:normal;word-break:keep-all}
-#next .tm b{font-size:18px}
-#nowLbl{font-size:15px;color:var(--sub);margin-top:2px;letter-spacing:2px}
-body:not(.night) #nowLbl{color:#6b5410}
-.nm span{font-family:"Gowun Dodum",sans-serif;font-size:16px;margin-left:8px}
-.sub{font-size:15px;line-height:1.45;margin-top:2px}
-.ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#now{background:var(--card);color:var(--ink)}
-#now .ico{background:var(--sun);animation:ring 2s ease-out infinite}
-#now .pill{background:var(--acc);color:#fff}
-#now .nm span,#now .sub{color:var(--sub)}
-#next{background:#ffe4dc;color:#c2411f;transition:background 1s,color 1s}
-#next .ico{background:rgba(255,255,255,.9)}
-#next .pill{background:#fff;color:#ff6b4a}
-#next .nm span,#next .sub{opacity:.9}
-@keyframes blink{50%{opacity:.2}}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,74,.5)}100%{box-shadow:0 0 0 14px rgba(255,107,74,0)}}
-@keyframes pulse{50%{transform:scale(1.02)}}
-</style>
-<div id="cards">
-<section id="now" class="card">
-  <div id="nowTm" class="tm j"></div>
-  <div>
-    <div class="pill"><i></i>진행 중</div>
-    <div id="nowName" class="nm j"></div>
-    <div id="nowSub" class="sub"></div>
-  </div>
-</section>
-<section id="next" class="card">
-  <div id="nextTm" class="tm j"></div>
-  <div>
-    <div class="pill"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5L9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>다음 일정</div>
-    <div id="nextName" class="nm j"></div>
-    <div id="nextSub" class="sub"></div>
-  </div>
-</section>
-</div>
+.sub{font-size:16px;line-height:1.45;margin-top:3px;word-break:keep-all}
+.more{display:inline-block;font-size:13px;line-height:1.4;border-radius:99px;padding:3px 10px;margin-top:8px;border:1.5px solid currentColor;opacity:.8}
 
-<style>
-#day{margin:22px auto 28px;max-width:592px;padding:0 16px}
-#day h2{font-size:20px;margin:0 0 10px 4px;font-weight:400}
-#list{list-style:none;margin:0;padding:0;position:relative}
-#list:before{content:"";position:absolute;left:58px;top:14px;bottom:14px;width:2px;background:var(--line)}
-#list li{display:flex;align-items:flex-start;gap:12px;padding:10px 8px;border-radius:16px;position:relative}
-#list .t{width:44px;flex:none;text-align:right;font-size:16px;line-height:1.15;color:var(--sub);padding-top:3px}
-#list .t b{display:block;font-weight:400;font-size:12px}
-#list .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--line);margin-top:7px;position:relative;z-index:1}
-#list .n{font-size:20px;line-height:1.3}
-#list .s{font-size:14px;color:var(--sub)}
-#list li>div{flex:1}
-#list{display:flex;flex-direction:column}
-#list li.past{opacity:.42}
-#list li.past .dot{background:var(--line);border-color:var(--line)}
-#list li.cur{background:var(--card);box-shadow:0 4px 14px rgba(60,40,0,.08)}
-body.night #list li.cur{box-shadow:none}
-#list li.cur .dot{border-color:var(--acc);background:var(--acc)}
-#list li.cur .t{color:var(--ink)}
-#list li.nx .dot{border-color:var(--acc)}
-#list .tag{font-size:12px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px;background:var(--acc);color:#fff}
-body.night #list .tag{color:#1a1d33}
-#list .tag.o{background:none;border:1.5px solid var(--acc);color:var(--acc)}
-#foot{text-align:center;font-size:13px;color:var(--sub);padding:0 16px 24px}
-.more{display:inline-block;font-size:13px;line-height:1.4;border-radius:99px;padding:3px 10px;margin-top:6px;border:1.5px solid currentColor;opacity:.75;cursor:pointer}
-#list .more{font-size:12px;padding:1px 8px;margin-top:3px;color:var(--sub)}
-.card,#list li{cursor:pointer}
+#tl li.cur .dot{border-color:var(--acc);background:var(--acc);animation:ring 2s ease-out infinite}
+#tl li.cur .cd{background:var(--card);color:var(--ink)}
+#tl li.cur .pill{background:var(--acc);color:#fff}
+body.night #tl li.cur .pill{color:#1a1d33}
+#tl li.cur .sub{color:var(--sub)}
+
+#tl li.nx .tc{color:var(--nxc,#ff6b4a)}
+#tl li.nx .tc span{font-size:36px}
+#tl li.nx .tc b{font-size:16px}
+#tl li.nx .dc{padding-top:30px}
+#tl li.nx .dot{border-color:var(--nxc,#ff6b4a);background:var(--bg)}
+#tl li.nx .pill{background:#fff;color:#ff6b4a}
+
+@keyframes blink{50%{opacity:.2}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,74,.55)}100%{box-shadow:0 0 0 12px rgba(255,107,74,0)}}
+
+/* 자세히 팝업 */
 #sheetBg{position:fixed;inset:0;background:rgba(20,14,8,.45);z-index:50;display:none}
 #sheetBg.on{display:block}
-#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:592px;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:14px 22px 26px;z-index:51;transform:translateY(105%);transition:transform .28s ease,visibility .28s;visibility:hidden;max-height:80vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:14px 22px 26px;z-index:51;transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility .28s;max-height:80vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
 #sheet.on{transform:none;visibility:visible}
 #sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 #shT{font-size:15px;color:var(--sub)}
@@ -133,9 +87,13 @@ body.night #list .tag{color:#1a1d33}
 #shL li:before{content:"";position:absolute;left:6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 #shX{display:block;width:100%;font:inherit;font-size:18px;margin-top:16px;border:0;border-radius:16px;padding:14px;background:var(--sun);color:var(--ink);min-height:52px}
 </style>
-<section id="day">
-  <ol id="list"></ol>
-</section>
+</head>
+<body>
+<header id="top">
+  <div id="nowLbl" class="j">지금 시각</div>
+  <div id="clock" class="j">--:--</div>
+</header>
+<ol id="tl"></ol>
 <div id="sheetBg"></div>
 <div id="sheet" role="dialog" aria-modal="true">
   <div class="grab"></div>
@@ -147,30 +105,22 @@ body.night #list .tag{color:#1a1d33}
 
 <script>
 (function(){
-var PAGE_V=8;
-var DEF={"pageV": 8, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
-var D=[],lastCur=-1,lastRaw="";
-var i;
+var PAGE_V=9;
+var DEF={"pageV": 9, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
+var D=[],lastKey="",lastRaw="",lastTouch=0;
 function $(id){return document.getElementById(id);}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
-function lines(a){return a.length?'<div class="ln">'+a.map(esc).join('</div><div class="ln">')+'</div>':'';}
-function more(x){return x.d&&x.d.length?'<span class="more">자세히 ›</span>':'';}
-function tmb(m){var h=Math.floor(m/60),hh=h%12;if(hh===0)hh=12;return "<b>"+(h<12?"오전":"오후")+"</b><span>"+hh+":"+pad(m%60)+"</span>";}
-function tl(m){var h=Math.floor(m/60);return "<b>"+(h<12?"오전":"오후")+"</b>"+(h%12||12)+":"+pad(m%60);}
 function pad(n){return (n<10?"0":"")+n;}
-function ampm(m){var h=Math.floor(m/60),mm=m%60,a=h<12?"오전":"오후",hh=h%12;if(hh===0)hh=12;return a+" "+hh+":"+pad(mm);}
+function ap(m){return Math.floor(m/60)<12?"오전":"오후";}
+function hm(m){var h=Math.floor(m/60);return (h%12||12)+":"+pad(m%60);}
+function ampm(m){return ap(m)+" "+hm(m);}
 function lerp(a,b,k){var o="#";for(var j=0;j<3;j++){var u=parseInt(a.substr(1+j*2,2),16),v=parseInt(b.substr(1+j*2,2),16),w=Math.round(u+(v-u)*k);o+=(w<16?"0":"")+w.toString(16);}return o;}
-function mix(a,k){var o="#",t=[255,107,74];for(var j=0;j<3;j++){var v=parseInt(a.substr(1+j*2,2),16);v=Math.round(v+(t[j]-v)*k);o+=(v<16?"0":"")+v.toString(16);}return o;}
 function load(data){
  var a=[],x,p,j;
- for(j=0;j<data.items.length;j++){x=data.items[j];p=String(x.t).split(":");a.push({t:pad(+p[0])+":"+pad(+p[1]),n:x.n,s:x.s||[],d:x.d||[],m:+p[0]*60+(+p[1])});}
+ for(j=0;j<data.items.length;j++){x=data.items[j];p=String(x.t).split(":");a.push({n:x.n,s:x.s||[],d:x.d||[],m:+p[0]*60+(+p[1])});}
  a.sort(function(u,v){return u.m-v.m;});
  if(!a.length)return;
- D=a;
- var html="";
- for(j=0;j<D.length;j++)html+='<li id="r'+j+'" data-i="'+j+'"><span class="t j">'+tl(D[j].m)+'</span><span class="dot"></span><div><div class="n j">'+esc(D[j].n)+'</div>'+(D[j].s.length?'<div class="s">'+lines(D[j].s)+'</div>':'')+more(D[j])+'</div></li>';
- $("list").innerHTML=html;
- lastCur=-1;
+ D=a;lastKey="";
 }
 load(DEF);
 function sync(){
@@ -189,41 +139,77 @@ function sync(){
 sync();
 setInterval(sync,300000);
 
-function tick(){
- var d=new Date(),sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),now=Math.floor(sec/60);
- var H=d.getHours(),H12=H%12||12;$("clock").innerHTML='<small class="ap">'+(H<12?"오전":"오후")+"</small>"+H12+":"+pad(d.getMinutes())+"<small>"+pad(d.getSeconds())+"</small>";
- var c=D.length-1;
- for(i=0;i<D.length;i++){if(D[i].m<=now)c=i;}
- if(now<D[0].m)c=D.length-1;
- var n=(c+1)%D.length,cur=D[c],nx=D[n];
- var total=((nx.m-cur.m+1440)%1440)*60,el=(sec-cur.m*60+86400)%86400,left=total-el;
- var night=(c===D.length-1);
- document.body.className=night?"night":"";
- if(c!==lastCur){
-  $("nowName").innerHTML=esc(cur.n);$("nowTm").innerHTML=tmb(cur.m);
-  $("nowSub").innerHTML=lines(cur.s)+more(cur);$("now").setAttribute("data-i",c);
-  $("nextName").innerHTML=esc(nx.n);$("nextTm").innerHTML=tmb(nx.m);
-  $("nextSub").innerHTML=lines(nx.s)+more(nx);$("next").setAttribute("data-i",n);
-  for(i=0;i<D.length;i++){
-   var r=$("r"+i),cls="";
-   if(night){cls=i===c?"cur":(i===0?"nx":(now<D[0].m?"":"past"));}
-   else{cls=i<c?"past":(i===c?"cur":(i===n?"nx":""));}
-   r.className=cls;
-  }
-  if(lastCur!==-1||true){var t=$("r"+c);if(t&&t.scrollIntoView&&window.scrollY>0)t.scrollIntoView({block:"center",behavior:"smooth"});}
-  lastCur=c;
+/* 한 줄 */
+function row(i,cls,tag){
+ var x=D[i],h='<li class="'+cls+'" data-i="'+i+'"'+(cls.indexOf("nx")>=0?' id="nxRow"':cls.indexOf("cur")>=0?' id="curRow"':'')+'>';
+ h+='<div class="tc j"><b>'+ap(x.m)+'</b><span>'+hm(x.m)+'</span></div><div class="dc"><span class="dot"></span></div><div class="bd">';
+ if(cls.indexOf("hl")>=0){
+  h+='<div class="cd" id="'+(cls.indexOf("nx")>=0?"nxCard":"curCard")+'">';
+  h+=cls.indexOf("cur")>=0?'<div class="pill"><i></i>진행 중</div>':'<div class="pill"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5L9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>다음 일정'+(tag?' · '+tag:'')+'</div>';
+  h+='<div class="nm j">'+esc(x.n)+'</div>';
+  if(x.s.length)h+='<div class="sub">'+x.s.map(esc).join("<br>")+'</div>';
+  if(x.d.length)h+='<span class="more">자세히 ›</span>';
+  h+='</div>';
+ }else{
+  h+='<div class="nm j">'+esc(x.n)+(tag?'<span class="dy">'+tag+'</span>':'')+'</div>';
  }
- $("now").style.display=el<1800?"":"none";
- $("next").style.marginTop=el<1800?"":"0";
- var rc=$("r"+c);if(rc&&el>=1800&&rc.className==="cur")rc.className="past";
+ return h+'</div></li>';
+}
+
+function center(force){
+ if(!force&&Date.now()-lastTouch<30000)return;
+ var a=$("curRow"),b=$("nxRow"),top,bot;
+ if(!b)return;
+ var r2=b.getBoundingClientRect();bot=r2.bottom;top=a?a.getBoundingClientRect().top:r2.top;
+ var hd=$("top").offsetHeight,mid=(top+bot)/2,want=hd+(window.innerHeight-hd)/2;
+ window.scrollBy({top:mid-want,behavior:force?"auto":"smooth"});
+}
+
+function tick(){
+ if(!D.length)return;
+ var d=new Date(),sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),now=Math.floor(sec/60);
+ var H=d.getHours();
+ $("clock").innerHTML='<span class="ap">'+(H<12?"오전":"오후")+'</span>'+(H%12||12)+":"+pad(d.getMinutes())+'<span class="sc">'+pad(d.getSeconds())+'</span>';
+ var L=D.length,c=-1,i;
+ for(i=0;i<L;i++)if(D[i].m<=now)c=i;
+ var before=(c===-1);              /* 자정~첫 일정 전 */
+ var after=(c===L-1);              /* 마지막 일정 이후 */
+ var n=before?0:(c+1)%L;
+ var curOn=!before&&(sec-D[c].m*60)<1800;
+ document.body.className=(before||after)?"night":"";
+ var key=c+"|"+curOn+"|"+L;
+ if(key!==lastKey){
+  var h="";
+  if(after){
+   for(i=0;i<L;i++)h+=row(i,i===c&&curOn?"hl cur":"past");
+   h+=row(0,"hl nx","내일");
+  }else{
+   for(i=0;i<L;i++){
+    var cls=i<c?"past":(i===c?(curOn?"hl cur":"past"):(i===n?"hl nx":"fut"));
+    h+=row(i,cls,"");
+   }
+  }
+  $("tl").innerHTML=h;
+  var first=(lastKey==="");
+  lastKey=key;
+  setTimeout(function(){center(true);},first?400:50);
+ }
+ /* 다음 일정 카드: 시작 1시간 전부터 점점 진하게 */
+ var left=((D[n].m*60-sec)+86400)%86400;
  var k=left>=3600?0:1-left/3600;k=k*k*(3-2*k);
- var nb=$("next"),bg=lerp("#ffe4dc","#d9341a",k),fg=k<.5?"#c2411f":"#fff";
- nb.style.background=bg;nb.style.color=fg;nb.style.borderColor=lerp("#ffc2b1","#a82410",k);
- $("nextTm").style.color=k<.5?"#ff6b4a":bg;
+ var cd=$("nxCard");
+ if(cd){
+  var bg=lerp("#ffe4dc","#d9341a",k);
+  cd.style.background=bg;cd.style.color=k<.5?"#c2411f":"#fff";cd.style.borderColor=lerp("#ffc2b1","#a82410",k);
+  $("nxRow").style.setProperty("--nxc",document.body.className==="night"&&k<.3?"#ff9f87":lerp("#ff6b4a","#d9341a",k));
+ }
 }
 tick();
 setInterval(tick,1000);
+setInterval(function(){center(false);},60000);
+["touchstart","wheel","mousedown"].forEach(function(e){window.addEventListener(e,function(){lastTouch=Date.now();},{passive:true});});
 
+/* 자세히 팝업 */
 var shTimer=null;
 function openSheet(k){
  var x=D[k];if(!x)return;
@@ -237,9 +223,9 @@ function openSheet(k){
 function closeSheet(){$("sheetBg").className="";$("sheet").className="";clearTimeout(shTimer);}
 $("sheetBg").addEventListener("click",closeSheet);
 $("shX").addEventListener("click",function(e){e.stopPropagation();closeSheet();});
-$("cards").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.getAttribute&&t.getAttribute("data-i")!==null){openSheet(+t.getAttribute("data-i"));return;}t=t.parentNode;}});
-$("list").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.tagName==="LI"){openSheet(+t.getAttribute("data-i"));return;}t=t.parentNode;}});
+$("tl").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.tagName==="LI"){openSheet(+t.getAttribute("data-i"));return;}t=t.parentNode;}});
 
+/* 화면 꺼짐 방지 */
 var lock=null,want=false;
 function getLock(){
  if(!("wakeLock" in navigator))return;

@@ -21,14 +21,14 @@ body{background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Apple SD
 <body>
 
 <style>
-#top{background:var(--sun);padding:22px 20px 64px;text-align:center;border-radius:0 0 32px 32px;transition:background .6s}
+#top{background:var(--sun);padding:14px 20px 56px;text-align:center;border-radius:0 0 32px 32px;transition:background .6s}
 #top .row{display:flex;justify-content:space-between;align-items:center}
 #title{font-size:22px}
 #date{font-size:15px;color:var(--sub)}
 body:not(.night) #date{color:#6b5410}
-#clock{font-size:84px;line-height:1;margin-top:6px;letter-spacing:-1px}
-#clock small{font-size:28px;opacity:.55;margin-left:4px}
-#clock .ap{font-size:30px;opacity:1;margin:0 8px 0 0}
+#clock{font-size:46px;line-height:1;margin-top:6px;letter-spacing:-1px}
+#clock small{font-size:18px;opacity:.55;margin-left:4px}
+#clock .ap{font-size:20px;opacity:1;margin:0 8px 0 0}
 #keep{font:inherit;font-size:14px;border:0;border-radius:99px;padding:8px 14px;background:rgba(0,0,0,.1);color:inherit;min-height:40px}
 body.night #keep{background:rgba(255,255,255,.12)}
 #keep.on{background:var(--ink);color:var(--bg)}
@@ -54,8 +54,10 @@ body.night .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .tm b{display:block;font-weight:400;font-size:15px;margin-bottom:3px;opacity:.85}
 .tm span{font-size:40px;letter-spacing:-1px}
 #now .tm{background:var(--sun);color:var(--ink)}
-#next .tm{background:#fff;color:#ff6b4a}
-#next.soon .tm{background:#ff6b4a;color:#fff}
+#next .tm{background:#fff;color:#ff6b4a;min-width:132px;padding:10px 12px 8px}
+#next .tm span{font-size:60px}
+#next .ln{white-space:normal}
+#next .tm b{font-size:18px}
 #nowLbl{font-size:15px;color:var(--sub);margin-top:2px;letter-spacing:2px}
 body:not(.night) #nowLbl{color:#6b5410}
 .nm span{font-family:"Gowun Dodum",sans-serif;font-size:16px;margin-left:8px}
@@ -65,21 +67,14 @@ body:not(.night) #nowLbl{color:#6b5410}
 #now .ico{background:var(--sun);animation:ring 2s ease-out infinite}
 #now .pill{background:var(--acc);color:#fff}
 #now .nm span,#now .sub{color:var(--sub)}
-#next{background:var(--acc);color:#fff}
+#next{background:#ffe4dc;color:#c2411f;transition:background 1s,color 1s}
 #next .ico{background:rgba(255,255,255,.9)}
 #next .pill{background:#fff;color:#ff6b4a}
 #next .nm span,#next .sub{opacity:.9}
-body.night #next{color:#1a1d33}
-#next.soon{background:#fff;color:#ff6b4a;animation:pulse 1.6s ease-in-out infinite}
-#next.soon .ico{background:#ffe3da}
-#next.soon .pill{background:#ff6b4a;color:#fff}
-#next.soon .sub{color:var(--sub);opacity:1}
 @keyframes blink{50%{opacity:.2}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,74,.5)}100%{box-shadow:0 0 0 14px rgba(255,107,74,0)}}
 @keyframes pulse{50%{transform:scale(1.02)}}
-#glow{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px 30px #ff6b4a;transition:opacity 1s}
 </style>
-<div id="glow"></div>
 <div id="cards">
 <section id="now" class="card">
   <div id="nowTm" class="tm j"></div>
@@ -152,8 +147,8 @@ body.night #list .tag{color:#1a1d33}
 
 <script>
 (function(){
-var PAGE_V=5;
-var DEF={"pageV": 5, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
+var PAGE_V=7;
+var DEF={"pageV": 7, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
 var D=[],lastCur=-1,lastRaw="";
 var i;
 function $(id){return document.getElementById(id);}
@@ -164,6 +159,7 @@ function tmb(m){var h=Math.floor(m/60),hh=h%12;if(hh===0)hh=12;return "<b>"+(h<1
 function tl(m){var h=Math.floor(m/60);return "<b>"+(h<12?"오전":"오후")+"</b>"+(h%12||12)+":"+pad(m%60);}
 function pad(n){return (n<10?"0":"")+n;}
 function ampm(m){var h=Math.floor(m/60),mm=m%60,a=h<12?"오전":"오후",hh=h%12;if(hh===0)hh=12;return a+" "+hh+":"+pad(mm);}
+function lerp(a,b,k){var o="#";for(var j=0;j<3;j++){var u=parseInt(a.substr(1+j*2,2),16),v=parseInt(b.substr(1+j*2,2),16),w=Math.round(u+(v-u)*k);o+=(w<16?"0":"")+w.toString(16);}return o;}
 function mix(a,k){var o="#",t=[255,107,74];for(var j=0;j<3;j++){var v=parseInt(a.substr(1+j*2,2),16);v=Math.round(v+(t[j]-v)*k);o+=(v<16?"0":"")+v.toString(16);}return o;}
 function load(data){
  var a=[],x,p,j;
@@ -217,16 +213,10 @@ function tick(){
   if(lastCur!==-1||true){var t=$("r"+c);if(t&&t.scrollIntoView&&window.scrollY>0)t.scrollIntoView({block:"center",behavior:"smooth"});}
   lastCur=c;
  }
- $("next").className=left<=600?"card soon":"card";
- $("now").style.display=el<1800?"":"none";
- $("next").style.marginTop=el<1800?"":"0";
- var k=0;
- if(left<=600)k=.6+.25*(1-left/600);
- else if(left<3600){var f=1-(left-600)/3000;k=.6*f*f;}
- var b=document.body;
- if(k>0){b.style.setProperty("--bg",mix(night?"#121732":"#fffdf6",k));b.style.setProperty("--sun",mix(night?"#232b52":"#ffd84d",Math.min(1,k*1.1)));}
- else{b.style.removeProperty("--bg");b.style.removeProperty("--sun");}
- $("glow").style.opacity=left<=1200?Math.min(1,(1200-left)/600):0;
+ var k=left>=3600?0:1-left/3600;k=k*k*(3-2*k);
+ var nb=$("next"),bg=lerp("#ffe4dc","#d9341a",k),fg=k<.5?"#c2411f":"#fff";
+ nb.style.background=bg;nb.style.color=fg;nb.style.borderColor=lerp("#ffc2b1","#a82410",k);
+ $("nextTm").style.color=k<.5?"#ff6b4a":bg;
 }
 tick();
 setInterval(tick,1000);

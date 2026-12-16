@@ -33,6 +33,7 @@ body.night #keep{background:rgba(255,255,255,.12)}
 #keep.on{background:var(--ink);color:var(--bg)}
 </style>
 <header id="top">
+  <div id="nowLbl" class="j">지금 시각</div>
   <div id="clock" class="j">--:--</div>
 </header>
 
@@ -48,6 +49,14 @@ body.night .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
 .pill svg{width:12px;height:12px;margin-right:5px;vertical-align:-1px}
 .nm{font-size:30px;line-height:1.15}
+.tm{flex:none;text-align:center;border-radius:18px;padding:8px 10px 6px;min-width:104px;line-height:1}
+.tm b{display:block;font-weight:400;font-size:15px;margin-bottom:3px;opacity:.85}
+.tm span{font-size:40px;letter-spacing:-1px}
+#now .tm{background:var(--sun);color:var(--ink)}
+#next .tm{background:#fff;color:#ff6b4a}
+#next.soon .tm{background:#ff6b4a;color:#fff}
+#nowLbl{font-size:15px;color:var(--sub);margin-top:2px;letter-spacing:2px}
+body:not(.night) #nowLbl{color:#6b5410}
 .nm span{font-family:"Gowun Dodum",sans-serif;font-size:16px;margin-left:8px}
 .sub{font-size:15px;line-height:1.45;margin-top:2px}
 .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -72,6 +81,7 @@ body.night #next{color:#1a1d33}
 <div id="glow"></div>
 <div id="cards">
 <section id="now" class="card">
+  <div id="nowTm" class="tm j"></div>
   <div>
     <div class="pill"><i></i>진행 중</div>
     <div id="nowName" class="nm j"></div>
@@ -79,6 +89,7 @@ body.night #next{color:#1a1d33}
   </div>
 </section>
 <section id="next" class="card">
+  <div id="nextTm" class="tm j"></div>
   <div>
     <div class="pill"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5L9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>다음 일정</div>
     <div id="nextName" class="nm j"></div>
@@ -139,14 +150,15 @@ body.night #list .tag{color:#1a1d33}
 
 <script>
 (function(){
-var PAGE_V=3;
-var DEF={"pageV": 3, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
+var PAGE_V=4;
+var DEF={"pageV": 4, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
 var D=[],lastCur=-1,lastRaw="";
 var i;
 function $(id){return document.getElementById(id);}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function lines(a){return a.length?'<div class="ln">'+a.map(esc).join('</div><div class="ln">')+'</div>':'';}
 function more(x){return x.d&&x.d.length?'<span class="more">자세히 ›</span>':'';}
+function tmb(m){var h=Math.floor(m/60),hh=h%12;if(hh===0)hh=12;return "<b>"+(h<12?"오전":"오후")+"</b><span>"+hh+":"+pad(m%60)+"</span>";}
 function pad(n){return (n<10?"0":"")+n;}
 function ampm(m){var h=Math.floor(m/60),mm=m%60,a=h<12?"오전":"오후",hh=h%12;if(hh===0)hh=12;return a+" "+hh+":"+pad(mm);}
 function mix(a,k){var o="#",t=[255,107,74];for(var j=0;j<3;j++){var v=parseInt(a.substr(1+j*2,2),16);v=Math.round(v+(t[j]-v)*k);o+=(v<16?"0":"")+v.toString(16);}return o;}
@@ -189,9 +201,9 @@ function tick(){
  var night=(c===D.length-1);
  document.body.className=night?"night":"";
  if(c!==lastCur){
-  $("nowName").innerHTML=esc(cur.n)+"<span>"+ampm(cur.m)+"</span>";
+  $("nowName").innerHTML=esc(cur.n);$("nowTm").innerHTML=tmb(cur.m);
   $("nowSub").innerHTML=lines(cur.s)+more(cur);$("now").setAttribute("data-i",c);
-  $("nextName").innerHTML=esc(nx.n)+"<span>"+ampm(nx.m)+"</span>";
+  $("nextName").innerHTML=esc(nx.n);$("nextTm").innerHTML=tmb(nx.m);
   $("nextSub").innerHTML=lines(nx.s)+more(nx);$("next").setAttribute("data-i",n);
   for(i=0;i<D.length;i++){
    var r=$("r"+i),cls="";

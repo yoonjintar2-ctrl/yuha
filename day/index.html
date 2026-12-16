@@ -56,7 +56,7 @@ body.night .card{box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #now .tm{background:var(--sun);color:var(--ink)}
 #next .tm{background:#fff;color:#ff6b4a;min-width:132px;padding:10px 12px 8px}
 #next .tm span{font-size:60px}
-#next .ln{white-space:normal}
+#next .ln{white-space:normal;word-break:keep-all}
 #next .tm b{font-size:18px}
 #nowLbl{font-size:15px;color:var(--sub);margin-top:2px;letter-spacing:2px}
 body:not(.night) #nowLbl{color:#6b5410}
@@ -147,8 +147,8 @@ body.night #list .tag{color:#1a1d33}
 
 <script>
 (function(){
-var PAGE_V=7;
-var DEF={"pageV": 7, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
+var PAGE_V=8;
+var DEF={"pageV": 8, "items": [{"t": "07:00", "n": "기상 · 아침식사", "s": ["식사 후 손 씻기 → 세수 → 로션"], "d": ["기저귀 교체 후 손 씻기", "체온 체크 36.5~37.5℃", "이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식사 후 손 씻기 → 세수 → 로션 바르기", "옷 갈아입히기"], "alert": true}, {"t": "09:30", "n": "우유 200ml", "s": ["유산균 + 비타민D 꼭 넣기!"], "d": ["우유를 병에 옮겨 담아 30초 데우기", "유산균 1봉지 넣기", "비타민D 2방울 넣기"], "alert": true}, {"t": "10:00", "n": "양치 · 낮잠", "s": ["치약은 쌀 한 톨만큼"], "d": ["치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "12:00", "n": "점심식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수"], "alert": true}, {"t": "14:30", "n": "우유 200ml", "s": ["병에 옮겨 담아 30초 데우기"], "d": ["우유를 병에 옮겨 담아 30초 데우기"], "alert": true}, {"t": "15:00", "n": "낮잠", "s": ["오전 낮잠에서 깬 시간 기준 4시간 뒤"], "d": ["오전 낮잠에서 깬 시간 기준 4시간 뒤에 재우기", "왼손 후크 선장", "깨면 재우지 말고 놀게 하기"], "alert": true}, {"t": "17:30", "n": "저녁식사", "s": ["이유식 병 따서 1분 데우기"], "d": ["이유식 병 뚜껑 따서 전자레인지 1분 데우기", "하루 한 끼는 소고기 이유식 필수", "식후 조금 쉬었다가 목욕"], "alert": true}, {"t": "19:00", "n": "목욕 · 양치 · 취침", "s": ["수면조끼 입히고 재우기"], "d": ["목욕하기", "치약은 쌀 한 톨만큼만 짜기", "양치 후 칫솔은 물로 닦아 건조", "수면조끼 입히기", "체온 체크 36.5~37.5℃"], "alert": true}]};
 var D=[],lastCur=-1,lastRaw="";
 var i;
 function $(id){return document.getElementById(id);}
@@ -213,6 +213,9 @@ function tick(){
   if(lastCur!==-1||true){var t=$("r"+c);if(t&&t.scrollIntoView&&window.scrollY>0)t.scrollIntoView({block:"center",behavior:"smooth"});}
   lastCur=c;
  }
+ $("now").style.display=el<1800?"":"none";
+ $("next").style.marginTop=el<1800?"":"0";
+ var rc=$("r"+c);if(rc&&el>=1800&&rc.className==="cur")rc.className="past";
  var k=left>=3600?0:1-left/3600;k=k*k*(3-2*k);
  var nb=$("next"),bg=lerp("#ffe4dc","#d9341a",k),fg=k<.5?"#c2411f":"#fff";
  nb.style.background=bg;nb.style.color=fg;nb.style.borderColor=lerp("#ffc2b1","#a82410",k);

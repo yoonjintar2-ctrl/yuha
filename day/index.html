@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd84d">
 <title>유하의 일과</title>
-<meta name="claude:search" content="아기 하루 일과를 실제 시각에 맞춰 보여 주는 세로형 상시 화면. 큰 시계, 지금 하는 일과 진행률, 다음 일정까지 남은 시간, 하루 타임라인을 한눈에 보여 준다. 낮에는 노란 화면, 밤에는 남색 화면으로 바뀌는 육아 루틴 보드, 탁상 시계 겸 일과표.">
+<meta name="claude:search" content="아기 하루 일과를 실제 시각에 맞춰 보여 주는 세로형 상시 화면. 큰 시계, 지금 하는 일과, 다음 일정과 메모, 남은 하루 일정을 한눈에 보여 준다. 낮에는 노란 화면, 밤에는 남색 화면으로 바뀌는 육아 루틴 보드, 탁상 시계 겸 일과표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -66,7 +66,7 @@ body.night #next{color:#1a1d33}
 #cd small{font-size:22px;margin-left:4px;opacity:.9}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 #nextName span{display:block;margin:6px 0 0}
-.chips b{font-weight:400;font-size:15px;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 12px}
+.chips b{font-weight:400;font-size:15px;line-height:1.35;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 12px}
 #next.soon{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.02);box-shadow:0 0 0 8px rgba(255,107,74,.18)}}
 </style>
@@ -85,7 +85,9 @@ body.night #next{color:#1a1d33}
 #list .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--line);margin-top:7px;position:relative;z-index:1}
 #list .n{font-size:20px;line-height:1.3}
 #list .s{font-size:14px;color:var(--sub)}
-#list li.past{opacity:.42}
+#list{display:flex;flex-direction:column}
+#list li.past{display:none}
+body.night #list li.cur{order:-1}
 #list li.past .dot{background:var(--line);border-color:var(--line)}
 #list li.cur{background:var(--card);box-shadow:0 4px 14px rgba(60,40,0,.08)}
 body.night #list li.cur{box-shadow:none}
@@ -111,15 +113,15 @@ var S={
  moon:'<svg viewBox="0 0 40 40"><path d="M27 31A14 14 0 0 1 16 5a14 14 0 1 0 17 19 14 14 0 0 1-6 7z" fill="#ffcf5c"/><circle cx="30" cy="9" r="1.6" fill="#ffcf5c"/><circle cx="34" cy="16" r="1.1" fill="#ffcf5c"/></svg>'
 };
 var D=[
- {t:"07:00",n:"기상",s:["기저귀 교체","체온 체크"],i:"sun"},
- {t:"07:10",n:"아침",s:[],i:"bowl"},
- {t:"09:30",n:"우유",s:["영양제","우유 200ml 먹여주기","이 닦기"],i:"milk"},
- {t:"10:00",n:"1차 낮잠",s:["왼손 후크 선장 만들기"],i:"nap"},
+ {t:"07:00",n:"기상",s:["기저귀 교체 후 꼭 손 씻기","체온 체크 (정상 36.5~37.5℃)"],i:"sun"},
+ {t:"07:10",n:"아침",s:["식사 후 손 씻기 · 세수","옷 갈아입히기"],i:"bowl"},
+ {t:"09:30",n:"우유",s:["영양제","우유 먹여주기 · 아기 냉장고 유기농 우유 1팩 그대로","이 닦기"],i:"milk"},
+ {t:"10:00",n:"1차 낮잠",s:["왼손 후크 선장 만들기","중간에 깨면 억지로 재우지 말고 놀게 하기"],i:"nap"},
  {t:"12:00",n:"점심",s:[],i:"bowl"},
- {t:"12:30",n:"2차 낮잠",s:["왼손 후크 선장 만들기"],i:"nap"},
- {t:"14:30",n:"우유",s:["우유 200ml 먹여주기"],i:"milk"},
- {t:"17:30",n:"저녁",s:["목욕"],i:"bowl"},
- {t:"19:00",n:"취침",s:["이 닦기","수면조끼 입히기","체온 체크"],i:"moon"}
+ {t:"12:30",n:"2차 낮잠",s:["왼손 후크 선장 만들기","중간에 깨면 억지로 재우지 말고 놀게 하기"],i:"nap"},
+ {t:"14:30",n:"우유",s:["우유 먹여주기 · 아기 냉장고 유기농 우유 1팩 그대로"],i:"milk"},
+ {t:"17:30",n:"저녁",s:["식사 끝나고 조금 쉬었다가 목욕"],i:"bowl"},
+ {t:"19:00",n:"취침",s:["이 닦기","수면조끼 입히기","체온 체크 (정상 36.5~37.5℃)"],i:"moon"}
 ];
 var i,p;
 for(i=0;i<D.length;i++){p=D[i].t.split(":");D[i].m=+p[0]*60+(+p[1]);}
@@ -131,7 +133,7 @@ var W=["일","월","화","수","목","금","토"];
 
 var html="";
 for(i=0;i<D.length;i++){
- html+='<li id="r'+i+'"><span class="t j">'+D[i].t+'</span><span class="dot"></span><div><div class="n j">'+D[i].n+'</div>'+(D[i].s.length?'<div class="s">'+D[i].s.join(" · ")+'</div>':'')+'</div></li>';
+ html+='<li id="r'+i+'"><span class="t j">'+D[i].t+'</span><span class="dot"></span><div><div class="n j">'+D[i].n+'</div>'+(D[i].s.length?'<div class="s">'+D[i].s.join('<br>')+'</div>':'')+'</div></li>';
 }
 $("list").innerHTML=html;
 
@@ -149,7 +151,7 @@ function tick(){
  if(c!==lastCur){
   $("nowIco").innerHTML=S[cur.i];
   $("nowName").textContent=cur.n;
-  $("nowSub").textContent=ampm(cur.m)+(cur.s.length?" · "+cur.s.join(" · "):"");
+  $("nowSub").innerHTML=ampm(cur.m)+(cur.s.length?"<br>"+cur.s.join("<br>"):"");
   $("nextName").innerHTML="";
   $("nextName").appendChild(document.createTextNode(nx.n));
   var sp=document.createElement("span");sp.textContent=ampm(nx.m);$("nextName").appendChild(sp);
@@ -157,7 +159,7 @@ function tick(){
   $("nextChips").innerHTML=ch;$("nextChips").style.display=ch?"":"none";
   for(i=0;i<D.length;i++){
    var r=$("r"+i),cls="";
-   if(night){cls=i===c?"cur":(i===0?"nx":"past");if(now<D[0].m&&i!==c&&i!==0)cls="";}
+   if(night){cls=i===c?"cur":(i===0?"nx":"");}
    else{cls=i<c?"past":(i===c?"cur":(i===n?"nx":""));}
    r.className=cls;
   }
